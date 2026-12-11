@@ -1,0 +1,179 @@
+from flask import Blueprint, render_template, request, jsonify, session, redirect, url_for
+from app import db
+from app.models import Activity, Milestone, User
+from functools import wraps
+
+main_bp = Blueprint('main', __name__)
+
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            return redirect(url_for('main.login'))
+        return f(*args, **kwargs)
+    return decorated_function
+
+@main_bp.route('/')
+def index():
+    return render_template('index.html')
+
+@main_bp.route('/schedule')
+def schedule():
+    return render_template('schedule.html')
+
+@main_bp.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        data = request.get_json()
+        username = data.get('username')
+        password = data.get('password')
+
+        user = User.query.filter_by(username=username).first()
+
+        if user and user.check_password(password):
+            session['user_id'] = user.id
+            session['username'] = user.username
+            return jsonify({'success': True})
+        else:
+            return jsonify({'success': False, 'message': '사용자명 또는 비밀번호가 잘못되었습니다.'}), 401
+
+    return render_template('login.html')
+
+@main_bp.route('/logout')
+def logout():
+    session.clear()
+    return redirect(url_for('main.login'))
+
+@main_bp.route('/admin')
+@login_required
+def admin():
+    return render_template('admin.html')
+
+@main_bp.route('/change-password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+    if request.method == 'POST':
+        data = request.get_json()
+        current_password = data.get('current_password')
+        new_password = data.get('new_password')
+        confirm_password = data.get('confirm_password')
+
+        user = User.query.get(session.get('user_id'))
+
+        # 현재 비밀번호 확인
+        if not user or not user.check_password(current_password):
+            return jsonify({'success': False, 'message': '현재 비밀번호가 잘못되었습니다.'}), 401
+
+        # 새 비밀번호 확인
+        if new_password != confirm_password:
+            return jsonify({'success': False, 'message': '새 비밀번호가 일치하지 않습니다.'}), 400
+
+        # 비밀번호 길이 체크
+        if len(new_password) < 6:
+            return jsonify({'success': False, 'message': '비밀번호는 최소 6자 이상이어야 합니다.'}), 400
+
+        # 비밀번호 변경
+        user.set_password(new_password)
+        db.session.commit()
+
+        return jsonify({'success': True, 'message': '비밀번호가 변경되었습니다.'})
+
+    return render_template('change-password.html')
+
+# API endpoints
+@main_bp.route('/api/activities')
+def get_activities():
+    activities = Activity.query.all()
+    return jsonify([activity.to_dict() for activity in activities])
+
+@main_bp.route('/api/activities/<int:activity_id>', methods=['GET', 'DELETE'])
+def activity_detail(activity_id):
+    activity = Activity.query.get_or_404(activity_id)
+
+    if request.method == 'DELETE':
+        db.session.delete(activity)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Activity deleted'})
+
+    return jsonify(activity.to_dict())
+
+@main_bp.route('/api/activities', methods=['POST'])
+def create_activity():
+    data = request.get_json()
+
+    activity = Activity(
+        name=data.get('name'),
+        emoji=data.get('emoji', '✨'),
+        day_of_week=data.get('day_of_week'),
+        category=data.get('category', 'autonomous'),
+        is_daily=data.get('is_daily', False),
+        color_class=data.get('color_class', 'autonomous')
+    )
+
+    db.session.add(activity)
+    db.session.commit()
+
+    return jsonify(activity.to_dict()), 201
+
+@main_bp.route('/api/activities/<int:activity_id>', methods=['PUT'])
+def update_activity(activity_id):
+    activity = Activity.query.get_or_404(activity_id)
+    data = request.get_json()
+
+    activity.name = data.get('name', activity.name)
+    activity.emoji = data.get('emoji', activity.emoji)
+    activity.day_of_week = data.get('day_of_week', activity.day_of_week)
+    activity.category = data.get('category', activity.category)
+    activity.is_daily = data.get('is_daily', activity.is_daily)
+    activity.color_class = data.get('color_class', activity.color_class)
+    activity.completed = data.get('completed', activity.completed)
+
+    db.session.commit()
+    return jsonify(activity.to_dict())
+
+@main_bp.route('/api/milestones')
+def get_milestones():
+    milestones = Milestone.query.all()
+    return jsonify([milestone.to_dict() for milestone in milestones])
+
+@main_bp.route('/api/milestones/<int:milestone_id>', methods=['GET', 'DELETE'])
+def milestone_detail(milestone_id):
+    milestone = Milestone.query.get_or_404(milestone_id)
+
+    if request.method == 'DELETE':
+        db.session.delete(milestone)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Milestone deleted'})
+
+    return jsonify(milestone.to_dict())
+
+@main_bp.route('/api/milestones', methods=['POST'])
+def create_milestone():
+    data = request.get_json()
+
+    milestone = Milestone(
+        title=data.get('title'),
+        description=data.get('description', ''),
+        category=data.get('category'),
+        emoji=data.get('emoji', '📌'),
+        completed=data.get('completed', False)
+    )
+
+    db.session.add(milestone)
+    db.session.commit()
+
+    return jsonify(milestone.to_dict()), 201
+
+@main_bp.route('/api/milestones/<int:milestone_id>', methods=['PUT'])
+def update_milestone(milestone_id):
+    milestone = Milestone.query.get_or_404(milestone_id)
+    data = request.get_json()
+
+    milestone.title = data.get('title', milestone.title)
+    milestone.description = data.get('description', milestone.description)
+    milestone.category = data.get('category', milestone.category)
+    milestone.emoji = data.get('emoji', milestone.emoji)
+    milestone.completed = data.get('completed', milestone.completed)
+
+    db.session.commit()
+    return jsonify(milestone.to_dict())

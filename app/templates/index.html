@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스케줄러 대시보드</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📅 스케줄러</h1>
+            <p class="subtitle">시간표 관리 시스템</p>
+        </header>
+
+        <nav class="navbar">
+            <ul>
+                <li><a href="/" class="active">대시보드</a></li>
+                <li><a href="/schedule">학습 계획</a></li>
+                <li><a href="/admin">관리자</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <section class="dashboard">
+                <div class="card">
+                    <h2>📚 오늘의 학습 계획</h2>
+                    <p id="todayDate"></p>
+                    <div class="today-schedule" id="todaySchedule">
+                        <p class="loading">로딩 중...</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>⚡ 빠른 링크</h2>
+                    <div class="links">
+                        <a href="/schedule" class="link-btn">전체 주간 계획 보기</a>
+                        <a href="#" class="link-btn">목표 추가</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📊 학습 현황</h2>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-label">전체 활동</div>
+                            <div class="stat-value" id="totalActivities">0개</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">오늘 활동</div>
+                            <div class="stat-value" id="todayActivities">0개</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const DAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+
+        document.addEventListener('DOMContentLoaded', loadTodaySchedule);
+
+        async function loadTodaySchedule() {
+            try {
+                const response = await fetch('/api/activities');
+                const activities = await response.json();
+
+                // Get today's day of week (0 = Sunday, 1 = Monday, etc.)
+                const today = new Date();
+                let todayDayOfWeek = today.getDay() - 1;
+                if (todayDayOfWeek === -1) todayDayOfWeek = 6; // Sunday
+
+                // Get today's date
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const date = String(today.getDate()).padStart(2, '0');
+                const dayName = DAYS[today.getDay()];
+
+                // Update date display
+                document.getElementById('todayDate').textContent =
+                    `${dayName} | ${year}년 ${month}월 ${date}일`;
+
+                // Filter today's activities (only today's day)
+                const todayActivities = activities.filter(a =>
+                    a.day_of_week === todayDayOfWeek
+                );
+
+                // Update stats
+                document.getElementById('totalActivities').textContent = `${activities.length}개`;
+                document.getElementById('todayActivities').textContent = `${todayActivities.length}개`;
+
+                // Render today's schedule
+                const scheduleHtml = todayActivities.map(activity =>
+                    `<div class="course">
+                        <span class="course-name">${activity.emoji} ${activity.name}</span>
+                    </div>`
+                ).join('');
+
+                const container = document.getElementById('todaySchedule');
+                if (todayActivities.length === 0) {
+                    container.innerHTML = '<p class="empty">오늘의 활동이 없습니다.</p>';
+                } else {
+                    container.innerHTML = scheduleHtml;
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('todaySchedule').innerHTML =
+                    '<p class="error">활동을 불러올 수 없습니다.</p>';
+            }
+        }
+    </script>
+</body>
+</html>

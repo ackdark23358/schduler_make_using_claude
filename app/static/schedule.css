@@ -1,0 +1,247 @@
+.schedule-container {
+    background-color: #f5f5f5;
+    border: 2px solid #1a1a1a;
+    border-radius: 8px;
+    padding: 30px;
+}
+
+.schedule-container h2 {
+    font-size: 1.8rem;
+    margin-bottom: 25px;
+    color: #1a1a1a;
+    text-align: center;
+}
+
+/* Timetable */
+.timetable {
+    overflow-x: auto;
+    margin-bottom: 30px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    background-color: #ffffff;
+}
+
+table.study-schedule {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+thead {
+    background-color: #1a1a1a;
+    color: #ffffff;
+}
+
+th.day-header {
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #333333;
+    font-size: 1.1rem;
+}
+
+.day-cell {
+    padding: 15px;
+    border: 2px solid #cccccc;
+    background-color: #ffffff;
+    vertical-align: top;
+    min-width: 150px;
+}
+
+.day-title {
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: #1a1a1a;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #1a1a1a;
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Activity Blocks */
+.activity {
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: center;
+    color: #ffffff;
+    border: 1px solid #333333;
+}
+
+.activity.algorithm {
+    background-color: #1e3a8a;
+    color: #ffffff;
+}
+
+.activity.ai {
+    background-color: #6b21a8;
+    color: #ffffff;
+}
+
+.activity.book {
+    background-color: #be123c;
+    color: #ffffff;
+}
+
+.activity.reading {
+    background-color: #ea580c;
+    color: #ffffff;
+}
+
+.activity.development {
+    background-color: #15803d;
+    color: #ffffff;
+}
+
+.activity.multimedia {
+    background-color: #0369a1;
+    color: #ffffff;
+}
+
+.activity.newsletter {
+    background-color: #b45309;
+    color: #ffffff;
+}
+
+.activity.news {
+    background-color: #c2185b;
+    color: #ffffff;
+}
+
+.activity.job {
+    background-color: #92400e;
+    color: #ffffff;
+}
+
+.activity.autonomous {
+    background-color: #6d28d9;
+    color: #ffffff;
+}
+
+/* Dynamic category colors - fallback for custom categories */
+.activity {
+    background-color: #1f2937;
+}
+
+/* Activity completed state */
+.activity.completed {
+    opacity: 0.5;
+    text-decoration: line-through;
+    background-color: #cccccc !important;
+    color: #666666 !important;
+}
+
+/* Legend */
+.legend {
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 2px solid #1a1a1a;
+    border-radius: 8px;
+}
+
+.legend h3 {
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    color: #1a1a1a;
+    font-weight: bold;
+}
+
+.legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+}
+
+.legend-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background-color: #f5f5f5;
+    border-radius: 4px;
+    border: 1px solid #e0e0e0;
+}
+
+.legend-item .activity {
+    min-width: 50px;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    padding: 0;
+}
+
+.legend-item > div {
+    flex: 1;
+}
+
+.legend-item strong {
+    display: block;
+    font-size: 0.95rem;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+}
+
+.legend-item p {
+    font-size: 0.85rem;
+    color: #666666;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .schedule-container {
+        padding: 15px;
+    }
+
+    table.study-schedule {
+        font-size: 0.85rem;
+    }
+
+    th.day-header {
+        padding: 10px 5px;
+        font-size: 0.95rem;
+    }
+
+    .day-cell {
+        padding: 10px;
+        min-width: 120px;
+    }
+
+    .day-title {
+        font-size: 1rem;
+        margin-bottom: 10px;
+    }
+
+    .activity {
+        padding: 8px;
+        font-size: 0.85rem;
+    }
+
+    .activity-list {
+        gap: 6px;
+    }
+
+    .legend-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .legend-item {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .legend-item .activity {
+        width: 60px;
+        height: 60px;
+    }
+}

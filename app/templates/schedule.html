@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>주간 학습 계획</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='schedule.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📅 스케줄러</h1>
+            <p class="subtitle">주간 학습 계획 관리 시스템</p>
+        </header>
+
+        <nav class="navbar">
+            <ul>
+                <li><a href="/">대시보드</a></li>
+                <li><a href="/schedule" class="active">학습 계획</a></li>
+                <li><a href="/admin">관리자</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <section class="schedule-container">
+                <h2>📚 주간 학습 계획</h2>
+
+                <div class="timetable">
+                    <table class="study-schedule">
+                        <thead>
+                            <tr>
+                                <th class="day-header">월</th>
+                                <th class="day-header">화</th>
+                                <th class="day-header">수</th>
+                                <th class="day-header">목</th>
+                                <th class="day-header">금</th>
+                                <th class="day-header">토</th>
+                                <th class="day-header">일</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleBody">
+                            <tr><td colspan="7" class="loading">로딩 중...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='schedule.js') }}"></script>
+</body>
+</html>

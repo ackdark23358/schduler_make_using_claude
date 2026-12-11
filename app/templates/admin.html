@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 페이지</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📅 스케줄러</h1>
+            <p class="subtitle">관리자 페이지</p>
+        </header>
+
+        <nav class="navbar">
+            <ul>
+                <li><a href="/">대시보드</a></li>
+                <li><a href="/schedule">학습 계획</a></li>
+                <li><a href="/admin" class="active">관리자</a></li>
+                <li style="margin-left: auto;"><a href="/change-password">🔐 비밀번호 변경</a></li>
+                <li><a href="/logout">로그아웃</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div class="admin-container">
+                <!-- 목표 추가 섹션 -->
+                <section class="admin-section">
+                    <h2>➕ 목표 추가</h2>
+                    <form id="activityForm" class="admin-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="activityName">활동명 *</label>
+                                <input type="text" id="activityName" name="name" placeholder="예: 알고리즘 풀기" required>
+                            </div>
+                            <div class="form-group">
+                                <label>이모지 선택</label>
+                                <div id="emojiPicker" class="emoji-picker">
+                                    <button type="button" class="emoji-btn" data-emoji="📚">📚</button>
+                                    <button type="button" class="emoji-btn" data-emoji="💻">💻</button>
+                                    <button type="button" class="emoji-btn" data-emoji="🎯">🎯</button>
+                                    <button type="button" class="emoji-btn" data-emoji="📖">📖</button>
+                                    <button type="button" class="emoji-btn" data-emoji="🧠">🧠</button>
+                                    <button type="button" class="emoji-btn" data-emoji="⚡">⚡</button>
+                                    <button type="button" class="emoji-btn" data-emoji="🚀">🚀</button>
+                                    <button type="button" class="emoji-btn" data-emoji="✨">✨</button>
+                                    <button type="button" class="emoji-btn" data-emoji="🔢">🔢</button>
+                                    <button type="button" class="emoji-btn" data-emoji="🤖">🤖</button>
+                                    <button type="button" class="emoji-btn" data-emoji="📝">📝</button>
+                                    <button type="button" class="emoji-btn" data-emoji="🌟">🌟</button>
+                                    <button type="button" class="emoji-btn" data-emoji="💡">💡</button>
+                                    <button type="button" class="emoji-btn" data-emoji="🎓">🎓</button>
+                                    <button type="button" class="emoji-btn" data-emoji="⏰">⏰</button>
+                                    <button type="button" class="emoji-btn" data-emoji="📊">📊</button>
+                                </div>
+                                <input type="hidden" id="activityEmoji" name="emoji" value="✨">
+                                <span id="selectedEmoji" class="selected-emoji">✨</span>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="dayOfWeek">요일 *</label>
+                                <select id="dayOfWeek" name="day_of_week" required>
+                                    <option value="">선택</option>
+                                    <option value="7">📅 매일</option>
+                                    <option value="0">월요일</option>
+                                    <option value="1">화요일</option>
+                                    <option value="2">수요일</option>
+                                    <option value="3">목요일</option>
+                                    <option value="4">금요일</option>
+                                    <option value="5">토요일</option>
+                                    <option value="6">일요일</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="category">카테고리 *</label>
+                                <input type="text" id="category" name="category"
+                                       placeholder="예: 알고리즘, 개발, 공부 등"
+                                       list="categoryList" required>
+                                <datalist id="categoryList">
+                                    <option value="daily">매일 반복</option>
+                                    <option value="algorithm">알고리즘</option>
+                                    <option value="ai">AI</option>
+                                    <option value="book">IT 자기개발 1</option>
+                                    <option value="reading">IT 자기개발 2</option>
+                                    <option value="development">IT 개발</option>
+                                    <option value="multimedia">멀티미디어학</option>
+                                    <option value="autonomous">자율학습</option>
+                                </datalist>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">목표 추가</button>
+                    </form>
+                </section>
+
+                <!-- 현재 목표 목록 -->
+                <section class="admin-section">
+                    <h2>📋 현재 목표 목록</h2>
+                    <div id="activitiesList" class="activities-list">
+                        <p class="loading">로딩 중...</p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>
