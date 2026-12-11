@@ -151,6 +151,97 @@ body {
     text-align: right;
 }
 
+/* Calendar */
+.calendar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.calendar-head h2 {
+    margin-bottom: 0;
+}
+
+.cal-nav {
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--primary-dark);
+    border-radius: 4px;
+    background-color: var(--primary-light);
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.cal-nav:hover {
+    background-color: var(--primary-dark);
+    color: var(--primary-light);
+}
+
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.calendar-weekdays {
+    margin-bottom: 4px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: var(--text-light);
+}
+
+.cal-day {
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--primary-light);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.cal-day.empty {
+    background: transparent;
+    border: none;
+}
+
+.cal-day.sun .cal-num {
+    color: var(--text-light);
+}
+
+.cal-day.today {
+    border: 2px solid var(--primary-dark);
+    font-weight: bold;
+}
+
+.cal-day.done {
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: var(--primary-light);
+}
+
+.cal-day.done .cal-num {
+    color: var(--primary-light);
+    font-size: 0.75rem;
+}
+
+.cal-check {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.calendar-legend {
+    margin-top: 12px;
+    margin-bottom: 0 !important;
+    font-size: 0.85rem;
+    text-align: right;
+}
+
 /* Links */
 .links {
     display: flex;

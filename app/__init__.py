@@ -18,7 +18,7 @@ def create_app():
 
     # Create tables
     with app.app_context():
-        from app.models import Activity, Milestone, User, DailyCheck
+        from app.models import Activity, Milestone, User, DailyCheck, DailyProgress
         db.create_all()
 
         # Create default admin user

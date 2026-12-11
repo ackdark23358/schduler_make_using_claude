@@ -32,6 +32,19 @@
                     </div>
                 </div>
 
+                <div class="card calendar-card">
+                    <div class="calendar-head">
+                        <button type="button" class="cal-nav" id="calPrev" aria-label="이전 달">◀</button>
+                        <h2 id="calTitle"></h2>
+                        <button type="button" class="cal-nav" id="calNext" aria-label="다음 달">▶</button>
+                    </div>
+                    <div class="calendar-grid calendar-weekdays">
+                        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+                    </div>
+                    <div class="calendar-grid" id="calDays"></div>
+                    <p class="calendar-legend">✔ 오늘 할일 100% 완료 · 이번 달 <strong id="calDoneCount">0</strong>일 달성</p>
+                </div>
+
                 <div class="card">
                     <h2>⚡ 빠른 링크</h2>
                     <div class="links">
@@ -60,7 +73,69 @@
     <script>
         const DAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 
-        document.addEventListener('DOMContentLoaded', loadTodaySchedule);
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTodaySchedule();
+            initCalendar();
+        });
+
+        const calState = { year: 0, month: 0 };
+
+        function initCalendar() {
+            const now = new Date();
+            calState.year = now.getFullYear();
+            calState.month = now.getMonth();
+            document.getElementById('calPrev').addEventListener('click', () => moveMonth(-1));
+            document.getElementById('calNext').addEventListener('click', () => moveMonth(1));
+            renderCalendar();
+        }
+
+        function moveMonth(delta) {
+            const d = new Date(calState.year, calState.month + delta, 1);
+            calState.year = d.getFullYear();
+            calState.month = d.getMonth();
+            renderCalendar();
+        }
+
+        async function renderCalendar() {
+            const { year, month } = calState;
+            const pad = n => String(n).padStart(2, '0');
+            const monthKey = `${year}-${pad(month + 1)}`;
+            document.getElementById('calTitle').textContent = `📆 ${year}년 ${month + 1}월`;
+
+            let completedDates = new Set();
+            try {
+                const res = await fetch(`/api/progress?month=${monthKey}`);
+                if (res.ok) {
+                    const records = await res.json();
+                    completedDates = new Set(records.filter(r => r.completed).map(r => r.date));
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            if (year !== calState.year || month !== calState.month) return;
+
+            const now = new Date();
+            const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const firstDay = new Date(year, month, 1).getDay();
+            const lastDate = new Date(year, month + 1, 0).getDate();
+
+            let html = '<span class="cal-day empty"></span>'.repeat(firstDay);
+            for (let d = 1; d <= lastDate; d++) {
+                const key = `${monthKey}-${pad(d)}`;
+                const weekday = (firstDay + d - 1) % 7;
+                const classes = ['cal-day'];
+                if (key === todayKey) classes.push('today');
+                if (completedDates.has(key)) classes.push('done');
+                if (weekday === 0) classes.push('sun');
+                const title = completedDates.has(key) ? ' title="오늘 할일 완료"' : '';
+                html += `<span class="${classes.join(' ')}"${title}>
+                    <span class="cal-num">${d}</span>
+                    ${completedDates.has(key) ? '<span class="cal-check">✔</span>' : ''}
+                </span>`;
+            }
+            document.getElementById('calDays').innerHTML = html;
+            document.getElementById('calDoneCount').textContent = completedDates.size;
+        }
 
         async function loadTodaySchedule() {
             try {

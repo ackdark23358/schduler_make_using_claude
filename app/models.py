@@ -59,6 +59,26 @@ class DailyCheck(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
+class DailyProgress(db.Model):
+    __tablename__ = 'daily_progress'
+
+    id = db.Column(db.Integer, primary_key=True)
+    date = db.Column(db.Date, nullable=False, unique=True)
+    total = db.Column(db.Integer, nullable=False, default=0)
+    done = db.Column(db.Integer, nullable=False, default=0)
+    completed = db.Column(db.Boolean, nullable=False, default=False)
+    completed_at = db.Column(db.DateTime, nullable=True)
+
+    def to_dict(self):
+        return {
+            'date': self.date.isoformat(),
+            'total': self.total,
+            'done': self.done,
+            'completed': self.completed,
+            'completed_at': self.completed_at.isoformat() if self.completed_at else None
+        }
+
+
 class Milestone(db.Model):
     __tablename__ = 'milestones'
 

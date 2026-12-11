@@ -26,9 +26,11 @@ async function loadTodo() {
     try {
         const res = await fetch(`/api/todo?date=${todayStr}`);
         if (!res.ok) throw new Error(res.statusText);
-        todoItems = (await res.json()).items;
+        const data = await res.json();
+        todoItems = data.items;
         renderList();
         updateProgress();
+        renderDayStatus(data.progress);
     } catch (err) {
         console.error(err);
         list.innerHTML = '<li class="error">할일을 불러올 수 없습니다.</li>';
@@ -83,6 +85,7 @@ async function onToggle(e) {
             body: JSON.stringify({ date: todayStr, checked })
         });
         if (!res.ok) throw new Error(res.statusText);
+        renderDayStatus((await res.json()).progress);
     } catch (err) {
         console.error(err);
         item.checked = !checked;
@@ -90,6 +93,18 @@ async function onToggle(e) {
         li.classList.toggle('done', !checked);
         updateProgress();
         alert('저장에 실패했습니다. 다시 시도해주세요.');
+    }
+}
+
+function renderDayStatus(progress) {
+    const el = document.getElementById('dayStatus');
+    el.classList.toggle('completed', progress.completed);
+    if (progress.completed) {
+        const t = new Date(progress.completed_at);
+        const time = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+        el.textContent = `🏆 오늘의 진행 완료! (${time} 달성 · 저장됨)`;
+    } else {
+        el.textContent = '⏳ 오늘의 진행 중';
     }
 }
 

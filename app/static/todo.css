@@ -65,6 +65,23 @@
     text-align: right;
 }
 
+.day-status {
+    margin-bottom: 20px;
+    padding: 10px 14px;
+    border: 1px dashed var(--border-color);
+    border-radius: 4px;
+    background-color: var(--primary-light);
+    color: var(--text-light);
+    text-align: center;
+}
+
+.day-status.completed {
+    border: 2px solid var(--primary-dark);
+    background-color: var(--primary-dark);
+    color: var(--primary-light);
+    font-weight: bold;
+}
+
 .sub-gauges {
     display: grid;
     grid-template-columns: 1fr 1fr;
