@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘 할일</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='todo.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📅 스케줄러</h1>
+            <p class="subtitle">오늘 할일 체크리스트</p>
+        </header>
+
+        <nav class="navbar">
+            <ul>
+                <li><a href="/">대시보드</a></li>
+                <li><a href="/schedule">학습 계획</a></li>
+                <li><a href="/todo" class="active">오늘 할일</a></li>
+                <li><a href="/admin">관리자</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <section class="todo-container">
+                <div class="card progress-card">
+                    <div class="progress-head">
+                        <h2>✅ 오늘의 진행 상황</h2>
+                        <span class="todo-date" id="todoDate"></span>
+                    </div>
+                    <div class="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="gauge">
+                        <div class="gauge-fill" id="gaugeFill"></div>
+                        <span class="gauge-label" id="gaugeLabel">0%</span>
+                    </div>
+                    <p class="progress-count" id="progressCount">0 / 0 완료</p>
+                    <div class="sub-gauges">
+                        <div class="sub-gauge">
+                            <div class="sub-gauge-head"><span>🔁 매일 반복</span><span id="dailyCount">0 / 0</span></div>
+                            <div class="gauge gauge-sm"><div class="gauge-fill" id="dailyFill"></div></div>
+                        </div>
+                        <div class="sub-gauge">
+                            <div class="sub-gauge-head"><span>🎯 마일스톤</span><span id="milestoneCount">0 / 0</span></div>
+                            <div class="gauge gauge-sm"><div class="gauge-fill" id="milestoneFill"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>📋 오늘 할 마일스톤</h2>
+                    <ul class="todo-list" id="todoList">
+                        <li class="loading">로딩 중...</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='todo.js') }}"></script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 from flask import Blueprint, render_template, request, jsonify, session, redirect, url_for
 from app import db
-from app.models import Activity, Milestone, User
+from app.models import Activity, Milestone, User, DailyCheck
 from functools import wraps
+from datetime import date
 
 main_bp = Blueprint('main', __name__)
 
@@ -20,6 +21,10 @@ def index():
 @main_bp.route('/schedule')
 def schedule():
     return render_template('schedule.html')
+
+@main_bp.route('/todo')
+def todo():
+    return render_template('todo.html')
 
 @main_bp.route('/login', methods=['GET', 'POST'])
 def login():
@@ -130,6 +135,68 @@ def update_activity(activity_id):
 
     db.session.commit()
     return jsonify(activity.to_dict())
+
+def parse_date_arg(value):
+    try:
+        return date.fromisoformat(value) if value else date.today()
+    except ValueError:
+        return None
+
+@main_bp.route('/api/todo')
+def get_todo():
+    target = parse_date_arg(request.args.get('date'))
+    if target is None:
+        return jsonify({'success': False, 'message': '잘못된 날짜 형식입니다.'}), 400
+
+    weekday = target.weekday()
+    todays = Activity.query.filter_by(day_of_week=weekday).order_by(Activity.id).all()
+    names = {a.name for a in todays}
+    for a in Activity.query.filter_by(is_daily=True).order_by(Activity.id).all():
+        if a.name not in names:
+            todays.append(a)
+            names.add(a.name)
+
+    checked_ids = {
+        c.activity_id for c in DailyCheck.query.filter(
+            DailyCheck.date == target,
+            DailyCheck.activity_id.in_([a.id for a in todays])
+        ).all()
+    }
+    milestones = {m.category: m for m in Milestone.query.all()}
+
+    items = []
+    for a in todays:
+        m = milestones.get(a.category)
+        items.append({
+            'activity_id': a.id,
+            'name': a.name,
+            'emoji': a.emoji,
+            'category': a.category,
+            'is_daily': a.is_daily,
+            'milestone': m.to_dict() if m else None,
+            'checked': a.id in checked_ids,
+        })
+    items.sort(key=lambda i: (not i['is_daily'], i['activity_id']))
+
+    return jsonify({'date': target.isoformat(), 'items': items})
+
+@main_bp.route('/api/todo/<int:activity_id>', methods=['PUT'])
+def set_todo_check(activity_id):
+    Activity.query.get_or_404(activity_id)
+    data = request.get_json() or {}
+    target = parse_date_arg(data.get('date'))
+    if target is None:
+        return jsonify({'success': False, 'message': '잘못된 날짜 형식입니다.'}), 400
+
+    check = DailyCheck.query.filter_by(activity_id=activity_id, date=target).first()
+    if data.get('checked'):
+        if not check:
+            db.session.add(DailyCheck(activity_id=activity_id, date=target))
+    elif check:
+        db.session.delete(check)
+    db.session.commit()
+
+    return jsonify({'success': True, 'activity_id': activity_id, 'checked': bool(data.get('checked'))})
 
 @main_bp.route('/api/milestones')
 def get_milestones():

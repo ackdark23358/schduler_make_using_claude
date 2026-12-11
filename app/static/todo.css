@@ -1,0 +1,155 @@
+.todo-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.todo-date {
+    color: var(--text-light);
+}
+
+/* Gauge */
+.gauge {
+    position: relative;
+    height: 36px;
+    background-color: var(--primary-light);
+    border: 2px solid var(--primary-dark);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.gauge-fill {
+    height: 100%;
+    width: 0;
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--primary-dark),
+        var(--primary-dark) 10px,
+        var(--secondary-dark) 10px,
+        var(--secondary-dark) 20px
+    );
+    transition: width 0.5s ease;
+}
+
+.gauge-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: var(--primary-light);
+    mix-blend-mode: difference;
+}
+
+.gauge.complete .gauge-fill {
+    background: var(--primary-dark);
+}
+
+.gauge-sm {
+    height: 12px;
+    border-width: 1px;
+    border-radius: 6px;
+}
+
+.progress-count {
+    margin-top: 10px;
+    text-align: right;
+}
+
+.sub-gauges {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.sub-gauge-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-bottom: 6px;
+}
+
+/* Todo list */
+.todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.todo-item label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    background-color: var(--primary-light);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.todo-item label:hover {
+    border-color: var(--primary-dark);
+}
+
+.todo-item input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--primary-dark);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.todo-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.todo-name {
+    font-weight: bold;
+}
+
+.todo-desc {
+    font-size: 0.85rem;
+    color: var(--text-light);
+}
+
+.todo-tag {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border: 1px solid var(--primary-dark);
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+.todo-tag.milestone {
+    background-color: var(--primary-dark);
+    color: var(--primary-light);
+}
+
+.todo-item.done label {
+    background-color: var(--secondary-light);
+}
+
+.todo-item.done .todo-name {
+    text-decoration: line-through;
+    color: var(--text-light);
+}
+
+@media (max-width: 768px) {
+    .sub-gauges {
+        grid-template-columns: 1fr;
+    }
+}

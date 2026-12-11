@@ -34,6 +34,7 @@ class Activity(db.Model):
     color_class = db.Column(db.String(50), default='newsletter')
     completed = db.Column(db.Boolean, default=False)  # 완료 여부
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    checks = db.relationship('DailyCheck', backref='activity', cascade='all, delete-orphan')
 
     def to_dict(self):
         return {
@@ -46,6 +47,16 @@ class Activity(db.Model):
             'color_class': self.color_class,
             'completed': self.completed
         }
+
+
+class DailyCheck(db.Model):
+    __tablename__ = 'daily_checks'
+    __table_args__ = (db.UniqueConstraint('activity_id', 'date'),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    activity_id = db.Column(db.Integer, db.ForeignKey('activities.id'), nullable=False)
+    date = db.Column(db.Date, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
 class Milestone(db.Model):
