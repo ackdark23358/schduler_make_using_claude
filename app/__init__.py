@@ -19,8 +19,6 @@ def create_app():
     # Create tables
     with app.app_context():
         from app.models import Activity, Milestone, User
-        # Drop all tables and recreate with new schema
-        db.drop_all()
         db.create_all()
 
         # Create default admin user
@@ -31,8 +29,9 @@ def create_app():
             db.session.add(admin_user)
             db.session.commit()
 
-        # Initialize default data
-        init_default_data()
+        # Initialize default data only if empty
+        if Activity.query.first() is None:
+            init_default_data()
 
     from app.routes import main_bp
     app.register_blueprint(main_bp)
